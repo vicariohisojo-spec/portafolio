@@ -52,7 +52,7 @@ canvas{display:block;width:100%;image-rendering:pixelated;background:#000;touch-
 </style>
 <div class="bar">
   <button id="music" title="Música" aria-label="Música" aria-pressed="false">♪</button>
-  <button id="skip" title="Ver sin jugar" aria-label="Ver sin jugar"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h8l2 2v8H0z"/><path fill="#000" d="M2 1h5v3H2zM2 6h6v3H2z"/><path fill="currentColor" d="M5 1h1v2H5zM3 7h4v1H3z"/></svg><span>Trabajos</span></button>
+  <button id="skip" title="Mochila: ver trabajos" aria-label="Mochila: ver trabajos"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h4v1H3zM2 1h1v1H2zM7 1h1v1H7zM1 2h8v8H1z"/><path fill="#000" d="M1 4h8v1H1zM4 4h2v2H4zM3 7h4v2H3z"/><path fill="currentColor" d="M4 4h2v1H4zM3 7h4v1H3z"/></svg><span>Trabajos</span></button>
   <button id="reset" title="Reiniciar" aria-label="Reiniciar">↻</button>
 </div>
 <div class="stage">
@@ -370,6 +370,7 @@ function update(dt){
       if(!blocked(nx,p.y)){p.moving=p.moving||nx!==p.x;p.x=nx}
       if(!blocked(p.x,ny)){p.moving=p.moving||ny!==p.y;p.y=ny}
       if(dy)p.dir=Math.sign(dy);
+      if(dx)p.face=Math.sign(dx);
       if(p.moving)p.step+=dt*7;
     }
     const near=Math.abs(p.x-160)<24&&p.y<122;
@@ -409,11 +410,11 @@ const SPR={
  naranja:{c:{O:'#f0913a',D:'#b85c1c',G:'#4fd17a',P:'#e88aa8',W:'#ffe2b8'},m:[
   '.O.....O..','.OO...OO..','.ODODODO..','OOGOOOGOO.','OOOWPWOOO.','.ODODODO.D','..OOOOO.O.','.OO...OO..']}
 };
-const pals=[{k:'alien',dx:-22,dy:-38,ph:0},{k:'negro',dx:20,dy:-34,ph:2},{k:'naranja',dx:32,dy:-16,ph:4}];
-function sprite(k,x,y,flip){
-  const s=SPR[k],w=s.m[0].length;
+const pals=[{k:'alien',dx:0,dy:-46,ph:0},{k:'negro',dx:-22,dy:-26,ph:2},{k:'naranja',dx:22,dy:-26,ph:4}];
+function sprite(k,x,y,flip,back){
+  const s=SPR[k],w=s.m[0].length,eye=/[YGBW]/,body=s.m[3][0];
   if(s.o)s.m.forEach((row,j)=>[...row].forEach((ch,i)=>{if(s.c[ch]){const X=x+(flip?w-1-i:i),Y=y+j;R(X-1,Y,1,1,s.o);R(X+1,Y,1,1,s.o);R(X,Y-1,1,1,s.o);R(X,Y+1,1,1,s.o)}}));
-  s.m.forEach((row,j)=>[...row].forEach((ch,i)=>{if(s.c[ch])R(x+(flip?w-1-i:i),y+j,1,1,s.c[ch])}));
+  s.m.forEach((row,j)=>[...row].forEach((ch,i)=>{if(back&&k!=='alien'&&(eye.test(ch)||ch==='P'))ch=body;if(s.c[ch])R(x+(flip?w-1-i:i),y+j,1,1,s.c[ch])}));
 }
 function companions(t,dt){
   for(const c of pals){
@@ -422,7 +423,7 @@ function companions(t,dt){
     const k=Math.min(1,dt*2.5);c.x+=(tx-c.x)*k;c.y+=(ty-c.y)*k;
     const bob=calm?0:Math.round(Math.sin(t*3+c.ph)*2);
     R(c.x-3,c.y+11,7,1,'#0006');
-    sprite(c.k,c.x-5,c.y+bob,tx<c.x-1);
+    sprite(c.k,c.x-5,c.y+bob,(p.face||1)>0,p.dir<0);
   }
 }
 function folder(x,y){R(x,y,5,2,'#c99a2e');R(x,y+2,12,8,'#ffd76a');R(x,y+4,12,1,'#c99a2e')}
