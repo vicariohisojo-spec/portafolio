@@ -1,0 +1,12 @@
+PORTAFOLIO
+
+Agregar trabajos:
+1. Copia tus archivos dentro de trabajos/<carpeta>/ (protocolo, fosas, barranca, siap, podcast).
+   Puedes crear subcarpetas.
+2. En GitHub Desktop escribe un resumen, pulsa "Commit to main" y luego "Push origin".
+3. En uno o dos minutos aparecen en tu enlace.
+
+Videos de más de 100 MB: súbelos a YouTube o Drive y escribe en videos.txt
+una línea así:  Título | https://enlace
+
+Todo lo que subas aquí es PÚBLICO.
