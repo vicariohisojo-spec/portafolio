@@ -168,6 +168,8 @@ const FOLDERS=[
  {name:'Contenido digital',items:[['podcast','Podcast y video','Producción de podcast y edición de clips.']]}
 ];
 const icon='<svg viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#c99a2e" d="M0 0h5v2H0z"/><path fill="#ffd76a" d="M0 2h12v8H0z"/><path fill="#c99a2e" d="M0 4h12v1H0z"/></svg>';
+/* flecha de descarga en 8 bits */
+const DL='<svg class="dl" viewBox="0 0 11 13" width="18" height="21" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true" style="vertical-align:middle"><path d="M4 0h3v5h3v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5h3zM0 10h1v1h9v-1h1v3H0z"/></svg>';
 const FILES=[];
 function fill(list){FILES.length=0;list.forEach((f,i)=>FILES.push({...f,id:i}))}
 fill(window.CONTENIDO||[]);
@@ -262,13 +264,13 @@ function workSection(folder,work,title,desc){
     if(f.url)row.append(el('a',{className:'btn name',href:f.url,target:'_blank',rel:'noopener',textContent:'▶ '+f.name}));
     else{
       const b=el('button',{className:'name',textContent:f.name,onclick:()=>visual.includes(f)?preview(f):null});b.dataset.id=f.id;
-      row.append(b,el('a',{className:'btn',href:href(f),download:f.name,textContent:'⬇',title:'Descargar '+f.name}));
+      const a=el('a',{className:'btn',href:href(f),download:f.name,title:'Descargar '+f.name,ariaLabel:'Descargar '+f.name});a.innerHTML=DL;row.append(b,a);
     }
     sec.append(row);
   }
   if(!mine.length)sec.append(el('p',{className:'msg',textContent:'Todavía no hay archivos.'}));
   const inside=mine.filter(f=>!f.url&&(!cwd||(f.path+'/').startsWith(prefix)));
-  if(hosted&&inside.length>1)sec.append(el('div',{className:'row'},el('button',{textContent:'⬇ Descargar todos',onclick:()=>zipAll(title,inside)})));
+  if(hosted&&inside.length>1)sec.append(el('div',{className:'row'},Object.assign(el('button',{onclick:()=>zipAll(title,inside)}),{innerHTML:DL+' Descargar todos'})));
   return sec;
 }
 async function zipAll(title,list){
