@@ -149,7 +149,7 @@ function close(){clearInterval(typer);typer=null;$('box').hidden=true;state='wal
 
 function meet(){
   cooldown=true;auto=null;
-  say(['* (Las flores dejan de caer un instante.)','* Ah. Alguien caminó hasta aquí.','* Guardo cosas que alguien hizo con esfuerzo. ¿Quieres ver una?'],
+  say(['* (Las flores dejan de caer un instante.)','* Ah. Alguien caminó hasta aquí.','* Guardo cosas que alguien hizo con esfuerzo.','* Te voy a dar un portafolio con múltiples carpetas. ¿Lo quieres?'],
    [['Sí',take],['Todavía no',()=>say(['* Está bien. El árbol no tiene prisa.'])]]);
 }
 function take(){
@@ -157,7 +157,7 @@ function take(){
 }
 function got(){
   hasItem=true;state='walk';
-  say(['* Recibiste una carpeta: «Archivos de trabajos previos».','* Se guardó en tu mochila.'],null,showPanel);
+  say(['* Recibiste un portafolio con múltiples carpetas: «Archivos de trabajos previos».','* Se guardó en tu mochila.'],null,showPanel);
 }
 /* carpetas y archivos: se leen de contenido.js y de la carpeta trabajos/ */
 const MOTHER='Archivos de trabajos previos';
@@ -400,6 +400,31 @@ function tree(t){
   }
   g.globalAlpha=1;
 }
+/* acompañantes voladores: alien de un ojo, gato negro y gato atigrado */
+const SPR={
+ alien:{c:{A:'#ffd76a',a:'#b07ad8',P:'#8f5bd6',p:'#5e3a9c',W:'#ffffff',B:'#14101f'},m:[
+  '....A....','....a....','..PPPPP..','.PPWWWPP.','.PPWBWPP.','.PPWWWPP.','..PPPPP..','.p.p.p.p.']},
+ negro:{o:'#8d86a8',c:{K:'#1a1626',k:'#3a3350',Y:'#ffd76a',P:'#e88aa8'},m:[
+  '.K.....K..','.KK...KK..','.KKKKKKK..','KKYKKKYKK.','KKKKPKKKK.','.KKKKKKK.k','..KKKKK.k.','.KK...KK..']},
+ naranja:{c:{O:'#f0913a',D:'#b85c1c',G:'#4fd17a',P:'#e88aa8',W:'#ffe2b8'},m:[
+  '.O.....O..','.OO...OO..','.ODODODO..','OOGOOOGOO.','OOOWPWOOO.','.ODODODO.D','..OOOOO.O.','.OO...OO..']}
+};
+const pals=[{k:'alien',dx:-22,dy:-38,ph:0},{k:'negro',dx:20,dy:-34,ph:2},{k:'naranja',dx:32,dy:-16,ph:4}];
+function sprite(k,x,y,flip){
+  const s=SPR[k],w=s.m[0].length;
+  if(s.o)s.m.forEach((row,j)=>[...row].forEach((ch,i)=>{if(s.c[ch]){const X=x+(flip?w-1-i:i),Y=y+j;R(X-1,Y,1,1,s.o);R(X+1,Y,1,1,s.o);R(X,Y-1,1,1,s.o);R(X,Y+1,1,1,s.o)}}));
+  s.m.forEach((row,j)=>[...row].forEach((ch,i)=>{if(s.c[ch])R(x+(flip?w-1-i:i),y+j,1,1,s.c[ch])}));
+}
+function companions(t,dt){
+  for(const c of pals){
+    const tx=p.x+c.dx,ty=p.y+c.dy;
+    if(c.x===undefined){c.x=tx;c.y=ty}
+    const k=Math.min(1,dt*2.5);c.x+=(tx-c.x)*k;c.y+=(ty-c.y)*k;
+    const bob=calm?0:Math.round(Math.sin(t*3+c.ph)*2);
+    R(c.x-3,c.y+11,7,1,'#0006');
+    sprite(c.k,c.x-5,c.y+bob,tx<c.x-1);
+  }
+}
 function folder(x,y){R(x,y,5,2,'#c99a2e');R(x,y+2,12,8,'#ffd76a');R(x,y+4,12,1,'#c99a2e')}
 function hero(){
   const x=Math.round(p.x),y=Math.round(p.y),f=p.moving?Math.floor(p.step)%4:0,b=(f%2)?-1:0;
@@ -423,6 +448,7 @@ function draw(t){
   /* la voz: solo dos destellos detrás del tronco */
   if(glow>0.35&&!hasItem&&Math.sin(t*1.7)<0.92){g.globalAlpha=(glow-0.35)*1.5;R(170,98,2,2,'#fff');R(176,98,2,2,'#fff');g.globalAlpha=1}
   if(p.y>=134)hero();
+  companions(t,lastDt);
   for(const l of leaves){
     const y=calm?l.y:40+((l.y-40+t*l.v)%110),x=l.x+Math.sin(t*1.4+l.p)*7;
     R(x,y,Math.sin(t*3+l.p)>0?3:2,2,COL[2+(Math.floor(l.p)%2)]);
@@ -435,10 +461,10 @@ function draw(t){
   if(hasItem){const mx=W-ox-26,my=8-oy;R(mx,my,18,18,'#fff');R(mx+2,my+2,14,14,'#000');folder(mx+3,my+4)}
   if(fade<1){g.globalAlpha=1-fade;R(-ox,-oy,W,H,'#000');g.globalAlpha=1}
 }
-let last=0;
+let last=0,lastDt=0;
 function loop(ms){
   const t=ms/1000,dt=Math.max(0,Math.min(0.05,t-last));last=t;
-  update(dt);
+  lastDt=dt;update(dt);
   sparkle.forEach(s=>{s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt});sparkle=sparkle.filter(s=>s.life>0);
   draw(t);requestAnimationFrame(loop);
 }
